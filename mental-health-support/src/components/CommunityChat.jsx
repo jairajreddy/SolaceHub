@@ -93,7 +93,7 @@ const CommunityChat = () => {
             onClick={sendMessage}
             className="px-6 py-3 bg-emerald-500 rounded-lg hover:bg-emerald-400 transition shadow-lg shadow-emerald-500/40"
           >
-            Send
+            Enter
           </button>
         </div>
 
