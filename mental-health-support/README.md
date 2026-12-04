@@ -1,16 +1,24 @@
-# React + Vite
+# SolaceHub
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+SolaceHub is a mental wellness app built with MongoDB, Express, React, and Node.js. It includes browser-based mood check-ins, an optional community board, guided breathing, and a wellbeing library.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Use Node.js 22.13+ and MongoDB. A local database or MongoDB Atlas works.
 
-## React Compiler
+1. Run `npm ci` in this directory.
+2. Copy `.env.example` to `.env` and set `MONGODB_URI` for your database.
+3. Run `npm run dev:api` and `npm run dev` in separate terminals. Open the URL printed by Vite. Its API proxy expects port 3000.
+4. Run `npm run lint` and `npm run build` to check the app.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+For a single process, run `npm run build` followed by `npm start`. Express serves the React build and API on the same origin. Deploy it to a Node-capable host with MongoDB and set `NODE_ENV=production` behind HTTPS. Production cookies require HTTPS.
 
-## Expanding the ESLint configuration
+## Data and community
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Mood check-ins store a mood and the local calendar date. A random, HTTP-only browser cookie keeps ownership separate between browsers. Clearing cookies or changing browsers removes access to previous check-ins. Users can remove their recent check-ins from the dashboard.
+
+The community board is off by default. Set `COMMUNITY_ENABLED=true` to open it once a moderation process is in place. Posts are public and displayed without names. Reports hide posts immediately. Operators can review posts where `reported: true` in the MongoDB `posts` collection, then restore or delete them. If deploying behind a reverse proxy, configure Express's trusted proxy setting for your hosting setup before opening the board so request limits apply to the intended client.
+
+The previous Firebase setup hosted the static frontend. The repository did not contain a Firebase data integration to migrate.
+
+Home photo by [Luca Bravo on Unsplash](https://unsplash.com/photos/green-leafed-tree-on-forest-ESkw2ayO2As).

@@ -1,105 +1,29 @@
-import { useNavigate } from "react-router-dom";
-import { FaLock } from "react-icons/fa";
+const articles = [
+  {
+    title: 'Make stress feel more manageable',
+    text: 'Write down what feels urgent. Pick one thing you can do in the next ten minutes, and give yourself a clear stopping point. If the list still feels overwhelming, share it with someone you trust and ask them to help you choose where to start.',
+  },
+  {
+    title: 'Practice noticing your surroundings',
+    text: 'Pause and notice the pressure of your feet against the floor. Look for an object nearby and describe its color, shape, and texture. If your attention wanders, gently bring it back to the object.',
+  },
+  {
+    title: 'Name what you’re feeling',
+    text: 'Try finishing the sentence “I feel … because …” without looking for a perfect explanation. You can name more than one feeling. When you’re ready, consider whether you need rest, company, space, or a practical next step.',
+  },
+  {
+    title: 'Make it easier to ask for support',
+    text: 'Choose someone you trust and tell them what kind of support would help. You might say, “I’m having a hard week. Could we talk for a few minutes? I’d like someone to listen.” If difficult feelings persist or disrupt daily life, consider talking with a qualified mental health professional.',
+  },
+]
 
-const ArticlesPage = () => {
-
-  const navigate = useNavigate();
-
-  const categories = [
-    {
-      title: "Anxiety Management",
-      description: "Understanding triggers and calming techniques."
-    },
-    {
-      title: "Stress Relief",
-      description: "Daily habits to reduce stress and improve focus."
-    },
-    {
-      title: "Emotional Intelligence",
-      description: "How to understand and manage emotions effectively."
-    },
-    {
-      title: "Mindfulness & Meditation",
-      description: "Practical techniques for mental clarity."
-    },
-    {
-      title: "Depression Awareness",
-      description: "Recognizing signs and supportive practices."
-    },
-    {
-      title: "Confidence & Growth",
-      description: "Building self-esteem and resilience."
-    }
-  ];
-
-  return (
-    <div className="min-h-screen pt-32 px-6 md:px-16 grid-bg">
-
-      <div className="max-w-6xl mx-auto">
-
-        <h1 className="text-5xl font-bold text-emerald-400 text-center mb-6">
-          Psychology Articles
-        </h1>
-
-        <p className="text-gray-300 text-center max-w-3xl mx-auto mb-16">
-          Explore expert-written articles designed to help you understand
-          your mind and improve emotional well-being.
-        </p>
-
-        {/* Articles Grid */}
-        <div className="grid md:grid-cols-3 gap-10">
-
-          {categories.map((item, index) => (
-            <div
-              key={index}
-              className="
-                relative bg-white/5 backdrop-blur-xl
-                border border-emerald-500/20
-                rounded-2xl p-8
-                shadow-lg
-                transition-all duration-500
-                hover:-translate-y-3
-                hover:shadow-emerald-500/30
-              "
-            >
-
-              {/* Lock Overlay */}
-              <div className="absolute inset-0 bg-black/50 backdrop-blur-sm rounded-2xl flex flex-col items-center justify-center text-center p-6">
-
-                <FaLock className="text-emerald-400 text-3xl mb-4" />
-
-                <p className="text-gray-200 mb-4">
-                  Premium Care Required
-                </p>
-
-                <button
-                  onClick={() => navigate("/premium")}
-                  className="px-6 py-2 bg-emerald-500 hover:bg-emerald-400 transition rounded-full shadow-lg shadow-emerald-500/40"
-                >
-                  Take Premium Care
-                </button>
-
-              </div>
-
-              {/* Blurred Content Behind */}
-              <div className="blur-sm opacity-40">
-                <h2 className="text-xl font-semibold text-emerald-300 mb-3">
-                  {item.title}
-                </h2>
-
-                <p className="text-gray-400">
-                  {item.description}
-                </p>
-              </div>
-
-            </div>
-          ))}
-
-        </div>
-
-      </div>
-    </div>
-  );
-};
-
-export default ArticlesPage;
+export default function ArticlesPage() {
+  return <div className="well-page inner-page">
+    <h1>Wellbeing library</h1>
+    <p>Short reads with small steps you can try today.</p>
+    {articles.map(({ title, text }) => <article className="well-panel" key={title}>
+      <h2>{title}</h2>
+      <p>{text}</p>
+    </article>)}
+  </div>
+}

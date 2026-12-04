@@ -1,105 +1,85 @@
-import { useState } from "react";
+import { useEffect, useState } from 'react'
+import { api } from '../api'
 
-const CommunityChat = () => {
-  const [messages, setMessages] = useState([
-    { user: "Ananya", text: "Hi everyone 💚 How are you feeling today?", type: "other" },
-    { user: "Rahul", text: "I'm feeling a bit stressed with exams 😣", type: "other" },
-  ]);
+export default function CommunityChat() {
+  const [posts, setPosts] = useState([])
+  const [draft, setDraft] = useState('')
+  const [ready, setReady] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [status, setStatus] = useState('')
 
-  const [input, setInput] = useState("");
+  useEffect(() => {
+    const controller = new AbortController()
+    api('/community', { signal: controller.signal })
+      .then((result) => { setPosts(result); setReady(true) })
+      .catch((err) => { if (!controller.signal.aborted) setError(err.message) })
+    return () => controller.abort()
+  }, [])
 
-  const fakeReplies = [
-    "You're not alone 💚 Stay strong!",
-    "That sounds tough. Have you tried deep breathing?",
-    "We’re here for you 🌿",
-    "Take small steps. You’re doing your best.",
-    "Talking about it already helps.",
-    "Remember to hydrate and rest properly.",
-    "Sending positive vibes your way ✨"
-  ];
+  async function update(action) {
+    setBusy(true)
+    setError('')
+    setStatus('')
+    try {
+      await action()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
 
-  const sendMessage = () => {
-    if (!input.trim()) return;
+  function publish(event) {
+    event.preventDefault()
+    if (!draft.trim()) return
+    update(async () => {
+      const post = await api('/community', { method: 'POST', body: JSON.stringify({ text: draft }) })
+      setPosts((previous) => [post, ...previous].slice(0, 40))
+      setDraft('')
+      setStatus('Post published.')
+    })
+  }
 
-    // Add user message
-    const newMessage = { user: "You", text: input, type: "me" };
-    setMessages((prev) => [...prev, newMessage]);
-    setInput("");
+  function handlePost(post) {
+    update(async () => {
+      const endpoint = '/community/' + post.id
+      await api(post.mine ? endpoint : endpoint + '/report', { method: post.mine ? 'DELETE' : 'POST' })
+      setPosts((previous) => previous.filter(({ id }) => id !== post.id))
+      setStatus(post.mine ? 'Post removed.' : 'Post hidden and flagged for review.')
+    })
+  }
 
-    // Fake reply after delay
-    setTimeout(() => {
-      const randomReply =
-        fakeReplies[Math.floor(Math.random() * fakeReplies.length)];
-
-      const fakeUserNames = ["Ananya", "Rahul", "Meera", "Arjun", "Sana"];
-      const randomUser =
-        fakeUserNames[Math.floor(Math.random() * fakeUserNames.length)];
-
-      const replyMessage = {
-        user: randomUser,
-        text: randomReply,
-        type: "other"
-      };
-
-      setMessages((prev) => [...prev, replyMessage]);
-    }, 1500);
-  };
-
-  return (
-    <div className="min-h-screen pt-32 px-6 md:px-16 grid-bg">
-
-      <div className="max-w-4xl mx-auto bg-white/5 backdrop-blur-xl border border-emerald-500/20 rounded-2xl p-8 shadow-lg">
-
-        <h1 className="text-4xl font-bold text-emerald-400 mb-6 text-center">
-          Community Chat
-        </h1>
-
-        {/* Chat Messages */}
-        <div className="h-96 overflow-y-auto space-y-4 mb-6 pr-2">
-
-          {messages.map((msg, index) => (
-            <div
-              key={index}
-              className={`flex ${
-                msg.type === "me" ? "justify-end" : "justify-start"
-              }`}
-            >
-              <div
-                className={`max-w-xs md:max-w-md px-4 py-3 rounded-xl shadow-md ${
-                  msg.type === "me"
-                    ? "bg-emerald-500 text-white"
-                    : "bg-white/10 text-gray-200"
-                }`}
-              >
-                <p className="text-sm font-semibold mb-1">{msg.user}</p>
-                <p>{msg.text}</p>
-              </div>
-            </div>
-          ))}
-
+  return <div className="well-page inner-page">
+    <h1>Community board</h1>
+    <p>Share encouragement or a small win. Posts are public and displayed without your name. Leave out personal details.</p>
+    {error && <p role="alert">{error}</p>}
+    {status && <p role="status">{status}</p>}
+    {!ready && !error && <p role="status">Loading the community board…</p>}
+    {ready && <>
+      <form className="well-panel" onSubmit={publish}>
+        <label htmlFor="community-post">What would you like to share?</label>
+        <textarea id="community-post" rows="4" maxLength={500} value={draft}
+          disabled={busy} onChange={(event) => setDraft(event.target.value)} />
+        <div className="form-actions">
+          <button className="well-button" disabled={busy || !draft.trim()}>Publish post</button>
+          <span>{draft.length}/500</span>
         </div>
-
-        {/* Input */}
-        <div className="flex gap-3">
-          <input
-            type="text"
-            placeholder="Type your message..."
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            className="flex-1 px-4 py-3 rounded-lg bg-black/40 border border-emerald-500/30 text-white focus:outline-none"
-          />
-
-          <button
-            onClick={sendMessage}
-            className="px-6 py-3 bg-emerald-500 rounded-lg hover:bg-emerald-400 transition shadow-lg shadow-emerald-500/40"
-          >
-            Enter
+      </form>
+      <section className="well-panel">
+        <h2>Latest posts</h2>
+        {!posts.length && <p>The board is quiet. You can start the conversation.</p>}
+        {posts.map((post) => <article className="community-post" key={post.id}>
+          <div className="form-actions">
+            <strong>{post.mine ? 'You' : 'Community member'}</strong>
+            <time dateTime={post.createdAt}>{new Date(post.createdAt).toLocaleDateString(undefined, { dateStyle: 'medium' })}</time>
+          </div>
+          <p>{post.text}</p>
+          <button className="well-link" disabled={busy} onClick={() => handlePost(post)}>
+            {post.mine ? 'Delete post' : 'Report post'}
           </button>
-        </div>
-
-      </div>
-    </div>
-  );
-};
-
-export default CommunityChat;
+        </article>)}
+      </section>
+    </>}
+  </div>
+}
