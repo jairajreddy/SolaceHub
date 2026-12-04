@@ -1,16 +1,14 @@
-# React + Vite
+# SolaceHub
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+SolaceHub uses React for the existing interface, Express and Node.js to serve the app, and Mongoose to connect to MongoDB. The original interface and client-side feature behavior are preserved. The MongoDB connection is checked at startup and exposed through `GET /api/health`. Existing features do not write user data to MongoDB.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Use Node.js 22.13 or newer and a running MongoDB instance.
 
-## React Compiler
+1. Run `npm ci` from this directory.
+2. Copy `.env.example` to `.env`. For local MongoDB, use the example URI. For Atlas, set `MONGODB_URI` to your database connection string and configure network access for the app host.
+3. Run `npm run dev:api` and `npm run dev` in separate terminals. The Vite API proxy uses port 3000.
+4. To run the full app from Express, run `npm run build` and then `npm start`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Set `MONGODB_URI` through the deployment host’s secret settings. The built React app and API run together on a Node-capable host.

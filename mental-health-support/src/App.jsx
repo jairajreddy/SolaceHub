@@ -1,7 +1,7 @@
 import { Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
-import HomePage from "./components/HomePage";
+import HomePage from "./components/Homepage";
 import AboutPage from "./components/AboutPage";
 import ChatPage from "./components/ChatPage";
 import ContactPage from "./components/ContactPage";
