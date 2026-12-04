@@ -55,7 +55,7 @@ const AboutPage = () => {
             </h2>
 
             <p className="text-gray-300">
-              Members can share encouragement on the community board
+              Members can join moderated community discussions
               where they share experiences, ask questions,
               and support each other safely.
             </p>

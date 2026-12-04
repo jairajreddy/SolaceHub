@@ -1,32 +1,32 @@
-import { useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
-import { FiFeather, FiMenu, FiX } from 'react-icons/fi'
+import { Link } from "react-router-dom";
 
-const links = [
-  ['Self-care', '/selfcare'], ['Articles', '/articles'],
-  ['Community', '/community'], ['About', '/about'],
-]
-
-export default function Navbar() {
-  const [open, setOpen] = useState(false)
+const Navbar = () => {
   return (
-    <header className="site-header">
-      <nav className="site-nav" aria-label="Main navigation">
-        <Link className="wordmark" to="/" onClick={() => setOpen(false)}>
-          <FiFeather aria-hidden="true" /> SolaceHub
-        </Link>
-        <button className="menu-toggle" type="button" aria-expanded={open}
-          aria-controls="nav-links" aria-label={open ? 'Close menu' : 'Open menu'}
-          onClick={() => setOpen(!open)}>
-          {open ? <FiX /> : <FiMenu />}
-        </button>
-        <div id="nav-links" className={open ? 'nav-links is-open' : 'nav-links'}>
-          {links.map(([label, path]) => (
-            <NavLink key={path} to={path} onClick={() => setOpen(false)}>{label}</NavLink>
-          ))}
-          <NavLink className="nav-checkin" to="/check-in" onClick={() => setOpen(false)}>Daily check-in</NavLink>
-        </div>
-      </nav>
-    </header>
-  )
-}
+    <nav className="fixed w-full px-10 py-5 flex justify-between items-center bg-black/20 backdrop-blur-md z-50">
+
+       {/* LOGO CLICKABLE */}
+      <Link
+        to="/"
+        className="text-xl font-bold text-emerald-400 hover:text-emerald-300 transition"
+      >
+        🌿 SolaceHub
+      </Link>
+
+      <div className="space-x-8 hidden md:flex text-gray-200">
+        <Link to="/" className="hover:text-emerald-400 transition">Home</Link>
+        <Link to="/about" className="hover:text-emerald-400 transition">About us</Link>
+        <Link to="/chat" className="hover:text-emerald-400 transition">Chat Bot</Link>
+        <Link to="/contact" className="hover:text-emerald-400 transition">Contact</Link>
+        <Link to="/selfcare" className="hover:text-emerald-400 transition">Self Care Tools</Link>
+        <Link to="/articles" className="hover:text-emerald-400 transition">Articles</Link>
+        <Link to="/premium" className="hover:text-emerald-400 transition">Premium Care</Link>
+        <Link to="/community" className="hover:text-emerald-400">Community chat</Link>
+
+
+      </div>
+
+    </nav>
+  );
+};
+
+export default Navbar;
